@@ -98,7 +98,7 @@ def test_rule_view(disk, expected):
 def test_rule_view_notices_rising_sectors_from_history():
     history = [_h("2026-09-01T00:00:00", "2026-09-10T00:00:00"),
                _h("2026-09-11T00:00:00", "2026-09-22T00:00:00", reallocated=4)]
-    assert "still increasing" in rule_view(_disk(reallocated=4), history)
+    assert "still increasing" in rule_view(_disk(reallocated=4), history, NOW)
 
 
 # ── the reports ─────────────────────────────────────────────────────────────

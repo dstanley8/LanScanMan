@@ -154,7 +154,7 @@ def trends(history: list[dict], now: datetime | None = None) -> list[str]:
     return out
 
 
-def rule_view(disk: dict | None, history: list[dict]) -> str:
+def rule_view(disk: dict | None, history: list[dict], now: datetime | None = None) -> str:
     """LanScanMan's own simple assessment, using the same thresholds as its
     colour coding — given to the AI as a starting point, not a conclusion."""
     if not disk:
@@ -166,7 +166,7 @@ def rule_view(disk: dict | None, history: list[dict]) -> str:
         notes.append("SMART self-assessment FAILED")
     bad = {k: disk.get(k) for k in _CHANGE_LABELS if disk.get(k)}
     if bad:
-        rising = any("still rising" in t for t in trends(history)) if history else False
+        rising = any("still rising" in t for t in trends(history, now)) if history else False
         notes.append(("bad sectors, still increasing" if rising else "bad sectors (not increasing)")
                      + " — " + ", ".join(f"{_CHANGE_LABELS[k].lower()} {v}" for k, v in bad.items()))
     wear = disk.get("wear_pct_used")
