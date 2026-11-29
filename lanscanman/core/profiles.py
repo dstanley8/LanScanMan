@@ -175,6 +175,26 @@ class ProfileStore:
             return []
         return [primary] + profile.get("extra_users", [])
 
+    def update_last_ips(self, seen: dict[str, str]) -> list[str]:
+        """Record where a scan found MAC-keyed profiles ({mac: ip}), so the
+        other tabs follow a host to its new DHCP address. Returns the keys
+        that changed; saves only if something did."""
+        def stale() -> list[str]:
+            return [mac for mac, ip in seen.items()
+                    if ":" in mac and ip
+                    and mac in self.profiles
+                    and self.profiles[mac].get("last_ip") != ip]
+
+        if not stale():
+            return []
+        self.require_verified()
+        changed = stale()          # re-check against the verified copy
+        for mac in changed:
+            self.profiles[mac]["last_ip"] = seen[mac]
+        if changed:
+            self.save()
+        return changed
+
     def rekey_ip_to_mac(self, ip: str, mac: str) -> bool:
         """Move an IP-keyed profile for `ip` to `mac`. True if anything moved."""
         self.require_verified()

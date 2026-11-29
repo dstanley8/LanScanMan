@@ -755,8 +755,25 @@ class ScannerTab(QWidget):
         else:
             self.parent_window.status.setText(
                 f"Scan complete. {len(scan_results)} online. Starting pings…")
+        self._remember_new_ips(scan_results)
         self._check_new_devices(scan_results, history)
         self.hosts_changed.emit()
+
+    def _remember_new_ips(self, scan_results):
+        """A known MAC turned up at a different IP (new router, DHCP lease):
+        save it, or every other tab keeps using the old address."""
+        seen = {h["mac"]: h["ip"] for h in scan_results
+                if h.get("mac") and ":" in h["mac"] and h.get("ip")}
+        try:
+            moved = self.net_manager.store.update_last_ips(seen)
+        except KeyUnavailable:
+            self._append_status("New IPs not saved — keyring locked.")
+            return
+        except TamperedError as e:
+            show_integrity_problem(self, e)
+            return
+        if moved:
+            self._append_status(f"Updated the address of {len(moved)} known host(s).")
 
     # ── New devices ───────────────────────────────────────────────────────────
 

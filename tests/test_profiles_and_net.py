@@ -209,3 +209,17 @@ def test_subnet_not_changed_during_a_scan(qapp, monkeypatch):
     where["ip"] = "192.168.50.23"
     tab._follow_network()
     assert tab.subnet_input.text() == "192.168.7.0/24"
+
+
+def test_update_last_ips_follows_host_to_new_address(store):
+    store.put(MAC, "192.168.50.5", "nas", "NAS", "carol")
+    store.put("", "192.168.50.7", "", "Printer", "")
+    changed = store.update_last_ips({MAC: "10.0.0.20",
+                                     "11:22:33:44:55:66": "10.0.0.21",   # not a profile
+                                     "192.168.50.7": "10.0.0.22"})       # IP-keyed: ignored
+    assert changed == [MAC]
+    reloaded = ProfileStore(store.path)
+    assert reloaded.get(MAC, "")["last_ip"] == "10.0.0.20"
+    assert reloaded.get(MAC, "")["alias"] == "NAS"                       # nothing else touched
+    assert reloaded.profiles["192.168.50.7"]["last_ip"] == "192.168.50.7"
+    assert store.update_last_ips({MAC: "10.0.0.20"}) == []               # already current
