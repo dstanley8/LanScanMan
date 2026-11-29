@@ -34,6 +34,21 @@ jobs:
           pip install -r requirements-dev.txt
           python -m pytest -q
 
+      # python-appimage looks the base image up through api.github.com
+      # without a token, which the shared runners' rate limit refuses (403).
+      # Fetch it here with this job's token and hand it over instead.
+      - name: Python base image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/base"
+          gh release download python3.12 -R niess/python-appimage -D "$RUNNER_TEMP/base" \
+            -p 'python3.12.*-cp312-cp312-manylinux2014_x86_64.AppImage'
+          set -- "$RUNNER_TEMP"/base/*.AppImage
+          [ "$#" -eq 1 ] || { echo "expected one base image, got: $*"; exit 1; }
+          chmod +x "$1"
+          echo "BASE_IMAGE=$1" >> "$GITHUB_ENV"
+
       - name: Build AppImage
         run: |
           pip install build python-appimage
