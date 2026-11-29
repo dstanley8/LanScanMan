@@ -308,7 +308,7 @@
     </tr>
     <tr>
         <td><code>last_ip</code></td>
-        <td>The most recently seen IP address; used to pre-fill connection dialogs and as a fallback key</td>
+        <td>The most recently seen IP address; used to pre-fill connection dialogs, by the Monitor, Disk Health, Host Inspector and Transfer tabs, and as a fallback key</td>
         <td>Updated automatically on each scan</td>
     </tr>
     <tr>
@@ -903,7 +903,7 @@ and smartctl (optional, with explicit user setup).
             Keyed by MAC address where available, IP address otherwise.
             IP keys are automatically upgraded to MAC keys on first SSH connect.
         </td>
-        <td>When you save or edit a profile; when a profile is MAC-upgraded on SSH connect</td>
+        <td>When you save or edit a profile; when a profile is MAC-upgraded on SSH connect; when a scan finds a MAC-keyed device at a new IP</td>
     </tr>
     <tr>
         <td><code>~/.config/LanScanMan/known_hosts</code></td>
